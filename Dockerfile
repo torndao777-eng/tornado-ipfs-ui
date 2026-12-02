@@ -9,13 +9,12 @@ RUN sed -i 's|http://deb.debian.org/debian|http://archive.debian.org/debian|g; s
     && apt-get install --yes --no-install-recommends wget git apt-transport-https ca-certificates \
     && rm -rf /var/lib/apt/lists/*
 
-# install IPFS
+# install IPFS from GitHub Releases
 WORKDIR /root
-RUN wget -qO - https://dist.ipfs.tech/kubo/v0.29.0/kubo_v0.29.0_linux-amd64.tar.gz | tar -xvzf - \
-	&& cd kubo \
-	&& ./install.sh \
-	&& cd .. \
-	&& rm -rf kubo
+RUN wget --tries=3 --timeout=30 -O /tmp/kubo.tar.gz https://github.com/ipfs/kubo/releases/download/v0.29.0/kubo_v0.29.0_linux-amd64.tar.gz \
+    && tar -xzf /tmp/kubo.tar.gz -C /tmp \
+    && /tmp/kubo/install.sh \
+    && rm -rf /tmp/kubo /tmp/kubo.tar.gz
 RUN ipfs init
 
 ENV GIT_REPOSITORY=https://github.com/torndao777-eng/classic-ui.git
