@@ -2,7 +2,7 @@
 # FROM node:20.15.0-bullseye-slim
 FROM node@sha256:8f6881869150049f8f1228a2f828c3dc1d0a012f136175f02ae46a83c0a1002b
 
-# install wget, git and necessary certificates so we can install IPFS below
+# Switch bullseye mirrors to archive.debian.org and ignore expired Release metadata
 RUN sed -i 's|http://deb.debian.org/debian|http://archive.debian.org/debian|g; s|http://security.debian.org/debian-security|http://archive.debian.org/debian-security|g' /etc/apt/sources.list /etc/apt/sources.list.d/* 2>/dev/null || true \
     && echo 'Acquire::Check-Valid-Until "false";' > /etc/apt/apt.conf.d/99no-check-valid-until \
     && apt-get update \
