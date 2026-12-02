@@ -1,12 +1,16 @@
-# Dockefile from https://notes.ethereum.org/@GW1ZUbNKR5iRjjKYx6_dJQ/Bk8zsJ9xj
+# Dockerfile from https://notes.ethereum.org/@GW1ZUbNKR5iRjjKYx6_dJQ/Bk8zsJ9xj
 # FROM node:20.15.0-bullseye-slim
 FROM node@sha256:8f6881869150049f8f1228a2f828c3dc1d0a012f136175f02ae46a83c0a1002b
 
 # install wget, git and necessary certificates so we can install IPFS below
-RUN apt update && apt install --yes --no-install-recommends wget git apt-transport-https ca-certificates && rm -rf /var/lib/apt/lists/*
+RUN sed -i 's|http://deb.debian.org/debian|http://archive.debian.org/debian|g; s|http://security.debian.org/debian-security|http://archive.debian.org/debian-security|g' /etc/apt/sources.list /etc/apt/sources.list.d/* 2>/dev/null || true \
+    && echo 'Acquire::Check-Valid-Until "false";' > /etc/apt/apt.conf.d/99no-check-valid-until \
+    && apt-get update \
+    && apt-get install --yes --no-install-recommends wget git apt-transport-https ca-certificates \
+    && rm -rf /var/lib/apt/lists/*
 
 # install IPFS
-WORKDIR /home/root
+WORKDIR /root
 RUN wget -qO - https://dist.ipfs.tech/kubo/v0.29.0/kubo_v0.29.0_linux-amd64.tar.gz | tar -xvzf - \
 	&& cd kubo \
 	&& ./install.sh \
@@ -19,7 +23,7 @@ ENV GIT_REPOSITORY=https://github.com/torndao777-eng/classic-ui.git
 ENV GIT_COMMIT_HASH=4b1fbc421fbee5b9450e61f455c47686d70bb18a
 
 # clone the repository
-RUN mkdir /app/
+RUN mkdir -p /app
 
 WORKDIR /app
 
@@ -40,7 +44,7 @@ RUN ipfs add --cid-version 1 --quieter --only-hash --recursive ./dist > ipfs_has
 RUN cat ipfs_hash.txt
 
 # this entrypoint file will execute `ipfs add` of the build output to the docker host's IPFS API endpoint, so we can easily extract the IPFS build out of the docker image
-RUN printf '#!/bin/sh\nipfs --api /ip4/`getent ahostsv4 host.docker.internal | grep STREAM | head -n 1 | cut -d \  -f 1`/tcp/5001 add --cid-version 1 -r ./dist' >> entrypoint.sh
+RUN printf '#!/bin/sh\nipfs --api /ip4/`getent ahostsv4 host.docker.internal | grep STREAM | head -n 1 | cut -d \  -f 1`/tcp/5001 add --cid-version 1 -r ./dist\n' > entrypoint.sh
 RUN chmod u+x entrypoint.sh
 
 ENTRYPOINT [ "./entrypoint.sh" ]
