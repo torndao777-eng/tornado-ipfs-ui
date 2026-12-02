@@ -16,7 +16,7 @@ RUN ipfs init
 
 ENV GIT_REPOSITORY=https://github.com/torndao777-eng/classic-ui.git
 # From development branch, double check with tornadocash.eth.limo
-ENV GIT_COMMIT_HASH=8af0abd14d7eeb734f943b968ce687cb5946eac6
+ENV GIT_COMMIT_HASH=4b1fbc421fbee5b9450e61f455c47686d70bb18a
 
 # clone the repository
 RUN mkdir /app/
